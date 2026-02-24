@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pedro & Julia - Wedding Invitation</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Lato:wght@300;400&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Lato', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        /* Envelope Section */
+        .envelope-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            z-index: 1000;
+            transition: opacity 0.8s ease, visibility 0.8s ease;
+        }
+        
+        .envelope-container.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+        
+        .envelope {
+            width: 320px;
+            height: 480px;
+            background: linear-gradient(145deg, #e6f3ff 0%, #d4e8ff 100%);
+            border-radius: 20px;
+            position: relative;
+            box-shadow: 
+                0 20px 60px rgba(0,0,0,0.15),
+                inset 0 1px 0 rgba(255,255,255,0.6);
+            overflow: hidden;
+            cursor: pointer;
+            transform-style: preserve-3d;
+            transition: transform 0.6s ease;
+        }
+        
+        .envelope:hover {
+            transform: translateY(-10px) scale(1.02);
+        }
+        
+        /* Floral Pattern */
+        .floral-pattern {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            opacity: 0.15;
+            background-image: 
+                radial-gradient(circle at 20% 30%, #2d5016 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, #2d5016 0%, transparent 40%),
+                radial-gradient(circle at 40% 80%, #2d5016 0%, transparent 45%),
+                radial-gradient(circle at 70% 70%, #2d5016 0%, transparent 35%);
+        }
+        
+        .floral-decoration {
+            position: absolute;
+            font-size: 24px;
+            opacity: 0.2;
+            color: #2d5016;
+        }
+        
+        .floral-1 { top: 10%; left: 15%; transform: rotate(-15deg); }
+        .floral-2 { top: 20%; right: 20%; transform: rotate(25deg); }
+        .floral-3 { bottom: 30%; left: 10%; transform: rotate(-30deg); }
+        .floral-4 { bottom: 20%; right: 15%; transform: rotate(15deg); }
+        .floral-5 { top: 50%; left: 5%; transform: rotate(45deg); }
+        .floral-6 { top: 40%; right: 8%; transform: rotate(-20deg); }
+        
+        /* Wax Seal */
+        .wax-seal {
+            position: absolute;
+            top: 35%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(145deg, #f0f4ff 0%, #e0e8ff 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 
+                0 8px 32px rgba(102, 126, 234, 0.3),
+                inset 0 2px 4px rgba(255,255,255,0.8);
+            border: 3px solid rgba(255,255,255,0.5);
+            transition: all 0.4s ease;
+            z-index: 10;
+        }
+        
+        .wax-seal::before {
+            content: 'P & J';
+            font-family: 'Playfair Display', serif;
+            font-size: 28px;
+            font-weight: 600;
+            color: #667eea;
+            font-style: italic;
+            letter-spacing: 2px;
+        }
+        
+        .wax-seal.pressed {
+            transform: translate(-50%, -50%) scale(0.9);
+            box-shadow: 
+                0 4px 16px rgba(102, 126, 234, 0.2),
+                inset 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        /* Envelope Flap */
+        .envelope-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 50%;
+            background: linear-gradient(180deg, #d4e8ff 0%, #c5ddff 100%);
+            clip-path: polygon(0 0, 50% 100%, 100% 0);
+            transform-origin: top;
+            transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 5;
+        }
+        
+        .envelope.open .envelope-flap {
+            transform: rotateX(180deg);
+        }
+        
+        /* Text on Envelope */
+        .envelope-text {
+            position: absolute;
+            bottom: 25%;
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center;
+            color: #4a5568;
+            font-size: 14px;
+            line-height: 1.6;
+            font-style: italic;
+        }
+        
+        .envelope-text p {
+            margin: 5px 0;
+        }
+        
+        /* Hint */
+        .tap-hint {
+            position: absolute;
+            bottom: 8%;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 12px;
+            color: #718096;
+            opacity: 0.7;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 0.7; transform: translateX(-50%) scale(1); }
+            50% { opacity: 1; transform: translateX(-50%) scale(1.05); }
+        }
+        
+        /* Main Invitation Content */
+        .invitation-content {
+            display: none;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .invitation-content.active {
+            display: block;
+            animation: fadeIn 1s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Hero Section */
+        .hero {
+            height: 100vh;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            color: white;
+            overflow: hidden;
+        }
+        
+        .hero-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(rgba(102, 126, 234, 0.7), rgba(118, 75, 162, 0.7)),
+                        url('https://images.unsplash.com/photo-1519741497674-611481863552?w=1920&h=1080&fit=crop') center/cover;
+            filter: brightness(0.8);
+        }
+        
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            padding: 20px;
+        }
+        
+        .hero-subtitle {
+            font-size: 14px;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+            opacity: 0.9;
+            animation: slideDown 1s ease 0.5s both;
+        }
+        
+        .hero-names {
+            font-family: 'Playfair Display', serif;
+            font-size: 48px;
+            font-weight: 400;
+            margin-bottom: 10px;
+            animation: slideUp 1s ease 0.7s both;
+        }
+        
+        .hero-names .ampersand {
+            font-style: italic;
+            color: #ffd700;
+            margin: 0 15px;
+        }
+        
+        .hero-date {
+            font-size: 16px;
+            letter-spacing: 3px;
+            margin-top: 20px;
+            animation: fadeIn 1s ease 1s both;
+        }
+        
+        .scroll-indicator {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            animation: bounce 2s infinite;
+        }
+        
+        .scroll-indicator svg {
+            width: 30px;
+            height: 30px;
+            fill: white;
+            opacity: 0.7;
+        }
+        
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateX(-50%) translateY(0); }
+            40% { transform: translateX(-50%) translateY(-10px); }
+            60% { transform: translateX(-50%) translateY(-5px); }
+        }
+        
+        /* Countdown Section */
+        .countdown-section {
+            background: white;
+            padding: 80px 20px;
+            text-align: center;
+        }
+        
+        .countdown-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 32px;
+            color: #2d3748;
+            margin-bottom: 10px;
+        }
+        
+        .countdown-subtitle {
+            color: #718096;
+            font-size: 14px;
+            margin-bottom: 40px;
+        }
+        
+        .countdown {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .countdown-item {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 30px;
+            border-radius: 15px;
+            min-width: 80px;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
+        
+        .countdown-number {
+            font-size: 36px;
+            font-weight: 600;
+            display: block;
+            line-height: 1;
+        }
+        
+        .countdown-label {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            opacity: 0.9;
+            margin-top: 5px;
+        }
+        
+        /* Event Details */
+        .event-section {
+            background: #f7fafc;
+            padding: 80px 20px;
+        }
+        
+        .event-container {
+            max-width: 800px;
+            margin: 0 auto;
+            text-align: center;
+        }
+        
+        .event-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 28px;
+            color: #2d3748;
+            margin-bottom: 40px;
+        }
+        
+        .venue-card {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+            transition: transform 0.3s ease;
+        }
+        
+        .venue-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .venue-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 28px;
+        }
+        
+        .venue-name {
+            font-family: 'Playfair Display', serif;
+            font-size: 24px;
+            color: #2d3748;
+            margin-bottom: 15px;
+        }
+        
+        .venue-details {
+            color: #718096;
+            line-height: 1.8;
+            font-size: 15px;
+        }
+        
+        .venue-details p {
+            margin: 8px 0;
+        }
+        
+        .map-container {
+            width: 100%;
+            height: 300px;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-top: 20px;
+            background: #e2e8f0;
+            position: relative;
+        }
+        
+        .map-placeholder {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #a0aec0;
+            font-size: 18px;
+            background: linear-gradient(135deg, #e2e8f0 0%, #cbd5e0 100%);
+        }
+        
+        /* Buttons */
+        .btn {
+            display: inline-block;
+            padding: 15px 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 30px;
+            font-size: 14px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.4);
+        }
+        
+        /* Footer */
+        .footer {
+            background: #2d3748;
+            color: white;
+            text-align: center;
+            padding: 40px 20px;
+        }
+        
+        .footer-text {
+            font-family: 'Playfair Display', serif;
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+        
+        .footer-sub {
+            font-size: 14px;
+            opacity: 0.8;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .envelope {
+                width: 280px;
+                height: 420px;
+            }
+            
+            .hero-names {
+                font-size: 36px;
+            }
+            
+            .countdown-item {
+                padding: 15px 20px;
+                min-width: 70px;
+            }
+            
+            .countdown-number {
+                font-size: 28px;
+            }
+        }
+        
+        /* Loading Animation */
+        .loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.5s ease;
+        }
+        
+        .loader.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+        
+        .loader-text {
+            font-family: 'Playfair Display', serif;
+            font-size: 24px;
+            color: #667eea;
+            animation: pulse 1.5s infinite;
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div class="loader" id="loader">
+        <div class="loader-text">Pedro & Julia</div>
+    </div>
+
+    <!-- Envelope Container -->
+    <div class="envelope-container" id="envelopeContainer">
+        <div class="envelope" id="envelope">
+            <div class="envelope-flap"></div>
+            <div class="floral-pattern"></div>
+            <div class="floral-decoration floral-1">🌿</div>
+            <div class="floral-decoration floral-2">🌸</div>
+            <div class="floral-decoration floral-3">🌿</div>
+            <div class="floral-decoration floral-4">🌸</div>
+            <div class="floral-decoration floral-5">🌿</div>
+            <div class="floral-decoration floral-6">🌸</div>
+            
+            <div class="wax-seal" id="waxSeal"></div>
+            
+            <div class="envelope-text">
+                <p>Esta invitación es</p>
+                <p>exclusiva para ti</p>
+            </div>
+            
+            <div class="tap-hint">Toca para abrir</div>
+        </div>
+    </div>
+
+    <!-- Main Invitation Content -->
+    <div class="invitation-content" id="invitationContent">
+        <!-- Hero Section -->
+        <section class="hero">
+            <div class="hero-bg"></div>
+            <div class="hero-content">
+                <div class="hero-subtitle">Nos Casamos</div>
+                <h1 class="hero-names">
+                    Pedro <span class="ampersand">&</span> Julia
+                </h1>
+                <div class="hero-date">9 de mayo de 2026</div>
+            </div>
+            <div class="scroll-indicator">
+                <svg viewBox="0 0 24 24">
+                    <path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/>
+                </svg>
+            </div>
+        </section>
+
+        <!-- Countdown Section -->
+        <section class="countdown-section">
+            <h2 class="countdown-title">Cuenta atrás</h2>
+            <p class="countdown-subtitle">Para el día más especial de nuestras vidas</p>
+            <div class="countdown" id="countdown">
+                <div class="countdown-item">
+                    <span class="countdown-number" id="days">121</span>
+                    <div class="countdown-label">Días</div>
+                </div>
+                <div class="countdown-item">
+                    <span class="countdown-number" id="hours">16</span>
+                    <div class="countdown-label">Horas</div>
+                </div>
+                <div class="countdown-item">
+                    <span class="countdown-number" id="minutes">31</span>
+                    <div class="countdown-label">Minutos</div>
+                </div>
+                <div class="countdown-item">
+                    <span class="countdown-number" id="seconds">35</span>
+                    <div class="countdown-label">Segundos</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Event Details -->
+        <section class="event-section">
+            <div class="event-container">
+                <h2 class="event-title">Dónde celebramos</h2>
+                
+                <div class="venue-card">
+                    <div class="venue-icon">💒</div>
+                    <h3 class="venue-name">Finca Comassema</h3>
+                    <div class="venue-details">
+                        <p>🕐 Ceremonia: 17:00h</p>
+                        <p>🍽️ Banquete: 19:00h</p>
+                        <p>Camí de Tramuntana, km 7.6, 07320, Mallorca</p>
+                    </div>
+                    
+                    <div class="map-container">
+                        <div class="map-placeholder">
+                            <span>🗺️ Mapa de ubicación</span>
+                        </div>
+                    </div>
+                    
+                    <a href="#" class="btn">Abrir en Maps</a>
+                </div>
+
+                <div class="venue-card">
+                    <div class="venue-icon">🚌</div>
+                    <h3 class="venue-name">Transporte</h3>
+                    <div class="venue-details">
+                        <p>Habrá autobuses disponibles desde el centro</p>
+                        <p>Confirmar asistencia para reservar plaza</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="footer-text">¡Te esperamos!</div>
+            <div class="footer-sub">Pedro & Julia - 9.05.2026</div>
+        </footer>
+    </div>
+
+    <script>
+        // Hide loader after page loads
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.getElementById('loader').classList.add('hidden');
+            }, 1000);
+        });
+
+        // Envelope Opening Logic
+        const envelope = document.getElementById('envelope');
+        const waxSeal = document.getElementById('waxSeal');
+        const envelopeContainer = document.getElementById('envelopeContainer');
+        const invitationContent = document.getElementById('invitationContent');
+
+        envelope.addEventListener('click', openEnvelope);
+
+        function openEnvelope() {
+            // Press wax seal effect
+            waxSeal.classList.add('pressed');
+            
+            setTimeout(() => {
+                // Open envelope flap
+                envelope.classList.add('open');
+                
+                // Fade out envelope container
+                setTimeout(() => {
+                    envelopeContainer.classList.add('hidden');
+                    invitationContent.classList.add('active');
+                    
+                    // Start countdown
+                    startCountdown();
+                    
+                    // Smooth scroll to top
+                    window.scrollTo(0, 0);
+                }, 800);
+            }, 300);
+        }
+
+        // Countdown Timer
+        function startCountdown() {
+            // Set wedding date to May 9, 2026
+            const weddingDate = new Date('2026-05-09T17:00:00').getTime();
+            
+            function updateCountdown() {
+                const now = new Date().getTime();
+                const distance = weddingDate - now;
+                
+                if (distance > 0) {
+                    const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+                    const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                    const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                    const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+                    
+                    document.getElementById('days').textContent = days;
+                    document.getElementById('hours').textContent = hours;
+                    document.getElementById('minutes').textContent = minutes;
+                    document.getElementById('seconds').textContent = seconds;
+                }
+            }
+            
+            updateCountdown();
+            setInterval(updateCountdown, 1000);
+        }
+
+        // Smooth scroll for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+        });
+
+        // Parallax effect for hero background
+        window.addEventListener('scroll', () => {
+            const scrolled = window.pageYOffset;
+            const heroBg = document.querySelector('.hero-bg');
+            if (heroBg) {
+                heroBg.style.transform = `translateY(${scrolled * 0.5}px)`;
+            }
+        });
+
+        // Intersection Observer for fade-in animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        // Observe elements for animation
+        document.querySelectorAll('.venue-card, .countdown-item').forEach(el => {
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(30px)';
+            el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+            observer.observe(el);
+        });
+    </script>
+</body>
+</html>
